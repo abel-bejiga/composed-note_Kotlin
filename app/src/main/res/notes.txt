@@ -1,0 +1,13 @@
+Note = the note your app understands
+
+NoteEntity = the note Room understands
+
+NoteDao = database actions
+
+NotesDatabase = Room setup
+
+NoteMapper = translator
+
+NotesRepository = promise/contract of what note actions exist
+
+NotesRepositoryImpl = actual class that performs those actions
