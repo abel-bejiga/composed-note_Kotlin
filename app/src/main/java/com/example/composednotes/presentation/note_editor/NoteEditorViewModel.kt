@@ -14,8 +14,11 @@ class NoteEditorViewModel(
     private val notesRepository: NotesRepository
 ): ViewModel() {
     private val _uiState = MutableStateFlow(NoteEditorUiState())
-    public val uiState: StateFlow<NoteEditorUiState> = _uiState.asStateFlow()
+    val uiState: StateFlow<NoteEditorUiState> = _uiState.asStateFlow()
 
+    fun resetState() {
+        _uiState.value = NoteEditorUiState()
+    }
     fun onTitleChange(newTitle: String){
         _uiState.update { currentState ->
             currentState.copy(

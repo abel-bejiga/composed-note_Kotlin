@@ -4,44 +4,61 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.example.composednotes.presentation.note_editor.NoteEditorScreen
+import com.example.composednotes.presentation.notes_list.NotesListScreen
 import com.example.composednotes.ui.theme.ComposedNotesTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
         setContent {
             ComposedNotesTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+                ComposedNotesApp()
             }
         }
     }
 }
 
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
+private sealed interface Screen {
+    data object NotesList : Screen
+    data class NoteEditor(val noteId: Long?) : Screen
 }
 
-@Preview(showBackground = true)
 @Composable
-fun GreetingPreview() {
-    ComposedNotesTheme {
-        Greeting("Android")
+private fun ComposedNotesApp() {
+    var currentScreen by remember {
+        mutableStateOf<Screen>(Screen.NotesList)
+    }
+
+    when (val screen = currentScreen) {
+        Screen.NotesList -> {
+            NotesListScreen(
+                onAddNoteClick = {
+                    currentScreen = Screen.NoteEditor(noteId = null)
+                },
+                onNoteClick = { noteId ->
+                    currentScreen = Screen.NoteEditor(noteId = noteId)
+                }
+            )
+        }
+
+        is Screen.NoteEditor -> {
+            NoteEditorScreen(
+                noteId = screen.noteId,
+                onBackClick = {
+                    currentScreen = Screen.NotesList
+                },
+                onNoteSaved = {
+                    currentScreen = Screen.NotesList
+                }
+            )
+        }
     }
 }
